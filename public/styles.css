@@ -3,39 +3,43 @@
    Paletas de bajo contraste pensadas para jornadas largas.
    ========================================================= */
 :root {
-  --bg: #14181c;
-  --bg-soft: #191e23;
-  --panel: #1d2329;
-  --panel-2: #232a31;
-  --panel-3: #2a323a;
-  --line: #3d4750;
-  --line-soft: #2c343c;
-  --line-bright: #6b7783;
-  --fg: #d6dde3;
-  --fg-dim: #93a0ab;
-  --fg-bright: #f1f4f7;
-  --accent: #d08a5a;
-  --accent-rgb: 208, 138, 90;
-  --accent-dim: #a86a42;
-  --accent-ink: #1c130c;
-  --amber: #e0b06a;
-  --amber-rgb: 224, 176, 106;
+  /* Identidad Central de Tornillos: marino profundo, azul petróleo y amarillo. */
+  --bg: #071426;
+  --bg-soft: #0a1a2e;
+  --panel: #0d2138;
+  --panel-2: #112a46;
+  --panel-3: #16334f;
+  --line: #1f4468;
+  --line-soft: #17334f;
+  --line-bright: #4d7fa8;
+  --fg: #d9e4f0;
+  --fg-dim: #8ea6be;
+  --fg-bright: #f4f8fd;
+  --accent: #4a95e8;
+  --accent-rgb: 74, 149, 232;
+  --accent-dim: #2e7bd6;
+  --accent-ink: #04121f;
+  --brand: #0d52a0;
+  --brand-2: #093a73;
+  --brand-ink: #f4f8fd;
+  --amber: #ffcd11;
+  --amber-rgb: 255, 205, 17;
   --amber-ink: #1d1407;
-  --red: #e07a72;
-  --red-rgb: 224, 122, 114;
-  --cyan: #7fb7c9;
-  --cyan-rgb: 127, 183, 201;
-  --input-bg: #12161a;
-  --input-disabled-bg: #1a1f24;
-  --table-head: #20262c;
-  --result-bg: #191f24;
-  --bar-bg: rgba(0, 0, 0, 0.22);
-  --overlay: rgba(9, 12, 15, 0.74);
-  --toast-bg: #232a31;
-  --kbd-bg: #12161a;
+  --red: #ff8a80;
+  --red-rgb: 255, 138, 128;
+  --cyan: #7cc7d8;
+  --cyan-rgb: 124, 199, 216;
+  --input-bg: #061323;
+  --input-disabled-bg: #0b1d31;
+  --table-head: #0f2740;
+  --result-bg: #0a1a2e;
+  --bar-bg: rgba(3, 10, 20, 0.45);
+  --overlay: rgba(3, 10, 20, 0.78);
+  --toast-bg: #112a46;
+  --kbd-bg: #061323;
   --scheme: dark;
   --font: "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace;
-  --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 4px 18px rgba(0, 0, 0, 0.26);
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 18px rgba(0, 0, 0, 0.35);
   --mono-size: 13px;
   --pad: 12px;
 }
@@ -57,6 +61,9 @@ body[data-accent="slate"] {
   --accent-rgb: 132, 175, 211;
   --accent-dim: #5f89ad;
   --accent-ink: #0d1720;
+  --brand: #3d6f9e;
+  --brand-2: #2c567e;
+  --brand-ink: #f4f8fd;
   --amber: #d9b273;
   --amber-rgb: 217, 178, 115;
   --red: #dd8686;
@@ -88,6 +95,9 @@ body[data-accent="amber"] {
   --accent-rgb: 217, 164, 65;
   --accent-dim: #a97c2c;
   --accent-ink: #1d1506;
+  --brand: #8a5a1f;
+  --brand-2: #6d4517;
+  --brand-ink: #fbf3e6;
   --amber: #c9b37b;
   --amber-rgb: 201, 179, 123;
   --amber-ink: #1b160a;
@@ -103,38 +113,41 @@ body[data-accent="amber"] {
   --kbd-bg: #17140f;
 }
 
-/* Papel: tema claro cálido para ambientes muy iluminados */
+/* Papel: superficie clara tipo hueso, como la web de Central de Tornillos */
 body[data-accent="paper"] {
-  --bg: #e9e5dc;
-  --bg-soft: #f0ece4;
-  --panel: #f6f3ec;
-  --panel-2: #ece8df;
-  --panel-3: #e2ddd2;
-  --line: #b7afa0;
-  --line-soft: #d0c9bb;
-  --line-bright: #8b8272;
-  --fg: #35322c;
-  --fg-dim: #696358;
-  --fg-bright: #1c1b18;
-  --accent: #8a582a;
-  --accent-rgb: 138, 88, 42;
-  --accent-dim: #6f4722;
-  --accent-ink: #fbf7ef;
-  --amber: #8d6414;
-  --amber-rgb: 141, 100, 20;
+  --bg: #efeae0;
+  --bg-soft: #f6f3ec;
+  --panel: #fffdf8;
+  --panel-2: #f6f3ec;
+  --panel-3: #ece6d9;
+  --line: #d9d2c3;
+  --line-soft: #e7e0d2;
+  --line-bright: #b3a992;
+  --fg: #1a252c;
+  --fg-dim: #5b6870;
+  --fg-bright: #0f171d;
+  --accent: #0d52a0;
+  --accent-rgb: 13, 82, 160;
+  --accent-dim: #093a73;
+  --accent-ink: #ffffff;
+  --brand: #0d52a0;
+  --brand-2: #093a73;
+  --brand-ink: #ffffff;
+  --amber: #8a6a00;
+  --amber-rgb: 138, 106, 0;
   --amber-ink: #fbf7ef;
-  --red: #a63f36;
-  --red-rgb: 166, 63, 54;
-  --cyan: #2f6b7a;
-  --cyan-rgb: 47, 107, 122;
+  --red: #b3261e;
+  --red-rgb: 179, 38, 30;
+  --cyan: #2a6f86;
+  --cyan-rgb: 42, 111, 134;
   --input-bg: #fffdf8;
   --input-disabled-bg: #e6e1d6;
-  --table-head: #e8e3d8;
-  --result-bg: #f0ece4;
+  --table-head: #ece6d9;
+  --result-bg: #f6f3ec;
   --bar-bg: rgba(80, 70, 55, 0.08);
   --overlay: rgba(44, 39, 32, 0.42);
-  --toast-bg: #f6f3ec;
-  --kbd-bg: #e4dfd4;
+  --toast-bg: #fffdf8;
+  --kbd-bg: #e9e3d7;
   --scheme: light;
   --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 16px rgba(66, 56, 40, 0.14);
 }
@@ -264,9 +277,9 @@ body.scanlines .scanlines {
 }
 
 .brand-mark {
-  color: var(--accent);
+  color: var(--amber);
   font-size: 24px;
-  text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.3);
+  text-shadow: 0 0 10px rgba(var(--amber-rgb), 0.35);
 }
 
 .brand-text {
@@ -279,7 +292,7 @@ body.scanlines .scanlines {
 }
 
 .brand-text small {
-  color: var(--accent);
+  color: var(--amber);
   font-size: 9px;
   letter-spacing: 2px;
   margin-top: 4px;
@@ -373,14 +386,14 @@ body.scanlines .scanlines {
 }
 
 .tab.active {
-  color: var(--accent-ink);
-  background: var(--accent);
-  border-color: var(--accent);
+  color: var(--brand-ink);
+  background: var(--brand);
+  border-color: var(--brand);
   text-shadow: none;
 }
 
 .tab.active kbd {
-  color: var(--accent-ink);
+  color: var(--brand-ink);
   border-color: rgba(0, 0, 0, 0.4);
   background: rgba(0, 0, 0, 0.08);
 }
@@ -477,9 +490,9 @@ main {
 }
 
 .btn.primary {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: var(--brand);
   font-weight: 700;
   text-shadow: none;
 }
@@ -493,7 +506,7 @@ main {
 .btn.primary kbd {
   background: rgba(0, 0, 0, 0.1);
   border-color: rgba(0, 0, 0, 0.35);
-  color: var(--accent-ink);
+  color: inherit;
 }
 
 .btn.ghost {

@@ -4,33 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d52a0">
   <title>Acceso · Mostrador POS</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>
     :root {
-      --bg: #191410;
-      --panel: #221b15;
-      --line: #3a2d22;
-      --text: #f0e4d6;
-      --dim: #a5947f;
-      --accent: #c87b45;
-      --accent-2: #e0a170;
-      --red: #e06c5a;
+      --bg: #071426;
+      --panel: #0d2138;
+      --line: #1f4468;
+      --text: #d9e4f0;
+      --dim: #8ea6be;
+      --accent: #ffcd11;
+      --accent-2: #1259a8;
+      --red: #ff8a80;
       font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh; display: grid; place-items: center;
       background:
-        radial-gradient(1200px 600px at 20% -10%, #2a2018 0%, transparent 60%),
-        radial-gradient(900px 500px at 110% 110%, #241a13 0%, transparent 55%),
+        radial-gradient(1200px 600px at 20% -10%, #0d2b4d 0%, transparent 60%),
+        radial-gradient(900px 500px at 110% 110%, #0a2440 0%, transparent 55%),
         var(--bg);
       color: var(--text); padding: 24px;
     }
     .card {
       width: min(420px, 100%); background: var(--panel); border: 1px solid var(--line);
+      border-top: 3px solid var(--accent);
       border-radius: 14px; padding: 28px 26px 24px;
-      box-shadow: 0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+      box-shadow: 0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.04);
     }
     .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
     .dot { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 18px var(--accent); }
@@ -40,18 +42,19 @@
     label { display: block; font-size: 11px; letter-spacing: .12em; color: var(--dim); margin-bottom: 6px; text-transform: uppercase; }
     input {
       width: 100%; padding: 13px 14px; border-radius: 9px; border: 1px solid var(--line);
-      background: #17120e; color: var(--text); font: inherit; font-size: 15px; outline: none;
+      background: #061323; color: var(--text); font: inherit; font-size: 15px; outline: none;
     }
-    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,123,69,.15); }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,205,17,.22); }
     button {
       width: 100%; margin-top: 18px; padding: 13px 16px; border: 0; border-radius: 9px; cursor: pointer;
-      background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #1a1108;
+      background: linear-gradient(180deg, var(--accent-2), #0d52a0); color: #f4f8fd;
       font: inherit; font-weight: 700; letter-spacing: .1em; font-size: 12px; text-transform: uppercase;
     }
+    button:hover { background: linear-gradient(180deg, #1a6ac2, #1259a8); }
     button:disabled { opacity: .6; cursor: progress; }
     .error { min-height: 18px; margin-top: 12px; font-size: 12px; color: var(--red); }
     .foot { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--dim); font-size: 10.5px; line-height: 1.7; }
-    .foot code { color: var(--accent-2); }
+    .foot code { color: var(--accent); }
   </style>
 </head>
 <body>

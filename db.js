@@ -255,7 +255,7 @@ export const DEFAULT_SETTINGS = {
   cut_paper: true,
   auto_print: true,
   allow_negative_stock: true,
-  accent: 'copper',
+  accent: 'central',
   scanlines: false
 };
 

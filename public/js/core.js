@@ -348,12 +348,12 @@ export function showReceipt({ text, title = 'Ticket', saleId = null, quoteId = n
 }
 
 /* ---------------- Cabecera / tema ---------------- */
-const THEMES = ['copper', 'slate', 'amber', 'paper'];
-const LEGACY_THEMES = { green: 'copper', white: 'paper' };
+const THEMES = ['central', 'slate', 'amber', 'paper'];
+const LEGACY_THEMES = { copper: 'central', green: 'central', white: 'paper' };
 
 export function normalizeTheme(value) {
   const key = String(value || '').trim().toLowerCase();
-  return THEMES.includes(key) ? key : LEGACY_THEMES[key] || 'copper';
+  return THEMES.includes(key) ? key : LEGACY_THEMES[key] || 'central';
 }
 
 export function applyTheme() {

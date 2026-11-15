@@ -32,7 +32,7 @@ INSERT OR REPLACE INTO settings (key, value) VALUES ('print_cols', '48');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('cut_paper', 'true');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('auto_print', 'true');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('allow_negative_stock', 'false');
-INSERT OR REPLACE INTO settings (key, value) VALUES ('accent', '"copper"');
+INSERT OR REPLACE INTO settings (key, value) VALUES ('accent', '"central"');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('scanlines', 'false');
 
 -- categories: 12 fila(s)
