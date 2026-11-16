@@ -133,9 +133,9 @@ async function openQuoteDetail(id) {
       className: 'wide',
       html: `
         <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
-          <div class="kpi"><span>Fecha</span><b style="font-size:12px">${fmtDate(quote.created_at)}</b></div>
-          <div class="kpi"><span>Cliente</span><b style="font-size:12px">${esc(quote.customer_name || 'Cliente')}</b></div>
-          <div class="kpi"><span>Vigencia</span><b style="font-size:12px">${fmtDate(quote.valid_until, false)}</b></div>
+          <div class="kpi"><span>Fecha</span><b style="font-size:14px">${fmtDate(quote.created_at)}</b></div>
+          <div class="kpi"><span>Cliente</span><b style="font-size:14px">${esc(quote.customer_name || 'Cliente')}</b></div>
+          <div class="kpi"><span>Vigencia</span><b style="font-size:14px">${fmtDate(quote.valid_until, false)}</b></div>
           <div class="kpi"><span>Total</span><b>${fmtMoney(quote.total)}</b></div>
         </div>
         <div style="margin-bottom:10px">Estado: ${statusBadge(quote.status)}

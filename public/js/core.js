@@ -237,7 +237,7 @@ export function confirmDialog(message, { title = 'Confirmar', okLabel = 'Sí, co
     openModal({
       title,
       className: 'small',
-      html: `<div style="color:var(--fg);font-size:12px;line-height:1.7">${message}</div>
+      html: `<div style="color:var(--fg);font-size:14px;line-height:1.7">${message}</div>
         <div class="form-actions">
           <button type="button" class="btn" data-cancel>${esc(cancelLabel)}</button>
           <button type="button" class="btn ${danger ? '' : 'primary'}" data-ok
@@ -317,7 +317,7 @@ export function formDialog({ title, fields = [], submitLabel = 'Guardar', classN
 /* ---------------- Receipt / impresión ---------------- */
 /* La Xprinter de 80 mm tiene 72 mm útiles. Dejamos 1 mm de holgura a cada
    lado y repartimos el ancho entre las columnas configuradas. */
-const RECEIPT_CONTENT_MM = 70;
+const RECEIPT_CONTENT_MM = 72;
 
 export function receiptCols() {
   const n = Math.round(Number(S.settings?.print_cols) || 0);
@@ -325,23 +325,28 @@ export function receiptCols() {
 }
 
 function receiptPrintFont(cols = receiptCols()) {
-  // En una monoespaciada cada carácter avanza ~0.605 em.
-  return `${(RECEIPT_CONTENT_MM / (cols * 0.605)).toFixed(2)}mm`;
+  // DejaVu Sans Mono (fuente incluida) avanza 0.602 em por carácter.
+  return `${(RECEIPT_CONTENT_MM / (cols * 0.602)).toFixed(2)}mm`;
 }
 
 function receiptPreviewFont(cols = receiptCols()) {
-  // El modal deja unos 278 px útiles para el texto.
-  return Math.max(9, Math.min(12.5, 278 / (cols * 0.605)));
+  // El modal deja unos 332 px útiles para el texto.
+  return Math.max(10, Math.min(13, 332 / (cols * 0.602)));
 }
 
-export function browserPrint(text) {
+export async function browserPrint(text) {
   const area = $('#printArea');
+  const clean = String(text ?? '').replace(/[ \t]+$/gm, '').replace(/\n+$/, '');
   area.style.setProperty('--print-font', receiptPrintFont());
-  area.innerHTML = `<div class="receipt-paper">${esc(text)}</div>`;
+  area.innerHTML = `<div class="receipt-paper">${esc(clean)}</div>`;
+  try {
+    await document.fonts.load('700 12px "Mostrador Mono"');
+    await document.fonts.ready;
+  } catch { /* la fuente de respaldo sigue siendo monoespaciada */ }
   setTimeout(() => {
     window.print();
     setTimeout(() => { area.innerHTML = ''; }, 800);
-  }, 40);
+  }, 60);
 }
 
 export async function printServer(payload) {

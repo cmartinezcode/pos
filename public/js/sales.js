@@ -66,9 +66,9 @@ async function openSaleDetail(id) {
       className: 'wide',
       html: `
         <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
-          <div class="kpi"><span>Fecha</span><b style="font-size:12px">${fmtDate(sale.created_at)}</b></div>
-          <div class="kpi"><span>Cliente</span><b style="font-size:12px">${esc(sale.customer_name)}</b></div>
-          <div class="kpi"><span>Pago</span><b style="font-size:12px">${esc(PAY_LABELS[sale.payment_method] || sale.payment_method)}</b></div>
+          <div class="kpi"><span>Fecha</span><b style="font-size:14px">${fmtDate(sale.created_at)}</b></div>
+          <div class="kpi"><span>Cliente</span><b style="font-size:14px">${esc(sale.customer_name)}</b></div>
+          <div class="kpi"><span>Pago</span><b style="font-size:14px">${esc(PAY_LABELS[sale.payment_method] || sale.payment_method)}</b></div>
           <div class="kpi"><span>Total</span><b>${fmtMoney(sale.total)}</b></div>
         </div>
         <div class="table-wrap medium">

@@ -57,6 +57,31 @@ Para crear una base nueva con los datos iniciales:
 npm run db:init -- data/mostrador.db
 ```
 
+La base nueva queda con el catálogo real publicado en
+`https://centraldetornillos.com.co`: **8 referencias**, 3 categorías y
+presentaciones de 100 y 1.000 unidades. Todas las referencias quedan con
+**stock 0 y precio 0** hasta que se registre la carga inicial.
+
+### Carga inicial de mercancía
+
+En **Inventario → + Carga inicial** se escriben las cantidades y los costos de
+las referencias que llegaron. Al guardar:
+
+- el stock de cada referencia se **reemplaza** por la cantidad escrita;
+- se actualiza el costo unitario;
+- se crea un movimiento **Inicial** en el kardex por cada referencia;
+- el total de unidades y el valor a costo se muestran antes de confirmar.
+
+Para reiniciar el catálogo de producción (borra ventas, cotizaciones, clientes,
+movimientos, productos y categorías, y vuelve a dejar las 8 referencias en
+cero), haz un respaldo y ejecuta:
+
+```bash
+./node_modules/.bin/wrangler d1 execute mostrador --remote --file scripts/reset-catalog.sql
+```
+
+El mismo reinicio se puede probar en local creando la base con `--force`.
+
 Para acceder desde otro equipo de la red local:
 
 ```bash
@@ -105,9 +130,13 @@ Copia el `database_id` que devuelve y reemplázalo en `wrangler.jsonc`
 npm run cf:migrate
 ```
 
-Aplica `0001_init.sql` (esquema) y `0002_seed.sql` (productos, categorías,
-clientes y ventas exportadas de la base local). Si prefieres empezar vacío,
-borra o renombra `0002_seed.sql` antes de aplicar.
+Aplica `0001_init.sql` (esquema) y `0002_seed.sql` (configuración del negocio y
+catálogo real de 8 referencias con stock y precio en cero). Las ventas,
+cotizaciones y clientes de demostración ya no se incluyen.
+
+Para una instalación existente que todavía tenga los datos de demostración,
+respalda la base y aplica `scripts/reset-catalog.sql` como se explica en la
+sección 2.
 
 ### 3.4 Configurar secretos
 
@@ -288,13 +317,16 @@ En la nube el Worker no puede hablar con USB ni con la red local. El flujo es:
 - Papel: **80 mm**. Zona imprimible real: **72 mm** (576 puntos a 203 dpi).
 - Columnas: **42** por defecto, con letra más grande y gruesa. También puedes
   elegir 48 columnas si prefieres texto más compacto.
-- El ancho del texto se calcula en milímetros según las columnas, con 5 mm de
-  margen a cada lado, para que ninguna línea se salga de la tirilla.
+- El texto ocupa los **72 mm útiles** de la tirilla, con 4 mm de margen a cada
+  lado. Así se evita el espacio vacío a la derecha y ninguna línea se sale.
+- La fuente **DejaVu Sans Mono Bold** va incluida en el POS
+  (`public/fonts/DejaVuSansMono-Bold.woff2`). Se espera a que cargue antes de
+  abrir el diálogo, de modo que el ancho sea igual en cualquier computador.
 - En el diálogo del navegador elige la Xprinter, papel **80 mm**, márgenes
   **Ninguno** y escala **100 %**. Desactiva encabezados y pies de página.
+  Si aparece una hoja **Carta/A4** con la tirilla a la izquierda, cambia el
+  tamaño de papel a 80 mm: el navegador está usando el papel equivocado.
 - La vista previa usa el mismo ancho de columnas que el ticket impreso.
-- La tipografía del ticket es monoespaciada en negrita (DejaVu Sans Mono /
-  Consolas) para que los números y las columnas queden alineados.
 
 La opción **Imprimir al cobrar** queda guardada en la configuración. Cuando se
 use una impresora de red en el futuro, se puede añadir un pequeño puente local
@@ -315,6 +347,9 @@ Pruebas realizadas en esta migración (Node local **y** `wrangler dev` con D1 re
 - login correcto/incorrecto, cookie manipulada, logout, cambio de clave,
   límite de intentos;
 - venta, reintento idempotente, ticket, anulación y restauración de stock;
+- carga inicial masiva de cantidades, costos y precios, con movimiento
+  `inicial` en el kardex;
+- cotización con referencias sin stock y conversión posterior;
 - rechazo por stock insuficiente sin escrituras parciales;
 - cotización crear/editar/convertir y doble conversión rechazada;
 - reportes, kardex, búsqueda, CSV y respaldo SQL;
