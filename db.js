@@ -229,7 +229,7 @@ export const PAYMENT_LABELS = {
 
 export const DEFAULT_SETTINGS = {
   store_name: 'Distribuidora Central de Tornillos',
-  store_doc: '1054566880',
+  store_doc: '1054566880-1',
   store_address: '',
   store_city: 'La Dorada, Caldas',
   store_phone: '3147713179',

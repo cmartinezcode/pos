@@ -824,6 +824,7 @@ input[type="checkbox"] {
 }
 
 .searchbar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -881,6 +882,18 @@ input[type="checkbox"] {
   overflow: auto;
   border-bottom: 1px solid var(--line);
   background: var(--result-bg);
+}
+
+/* Los resultados flotan sobre el carrito en vez de empujarlo hacia abajo. */
+#saleResults {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  border: 1px solid var(--line-bright);
+  border-top: none;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
 }
 
 .result {

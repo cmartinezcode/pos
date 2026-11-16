@@ -7,7 +7,7 @@
 
 -- settings: 28 fila(s)
 INSERT OR REPLACE INTO settings (key, value) VALUES ('store_name', '"Distribuidora Central de Tornillos"');
-INSERT OR REPLACE INTO settings (key, value) VALUES ('store_doc', '"1054566880"');
+INSERT OR REPLACE INTO settings (key, value) VALUES ('store_doc', '"1054566880-1"');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('store_address', '""');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('store_city', '"La Dorada, Caldas"');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('store_phone', '"3147713179"');
