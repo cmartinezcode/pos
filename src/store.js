@@ -976,6 +976,71 @@ export async function updateProduct(db, id, body, current) {
   return getProduct(db, id);
 }
 
+/* Carga inicial de mercancía: fija el stock de varios productos de una vez
+   y deja un movimiento "inicial" por cada referencia con cantidad. */
+export async function loadInitialStock(db, body) {
+  const settings = await getSettings(db);
+  const now = nowLocal(settings.timezone);
+  const items = Array.isArray(body.items) ? body.items : [];
+  if (!items.length) throw new ApiError(400, 'No hay productos para cargar.');
+
+  const stmts = [];
+  let products = 0;
+  let units = 0;
+  let value = 0;
+
+  for (const item of items) {
+    const id = Number(item?.product_id);
+    if (!Number.isInteger(id) || id <= 0) continue;
+    const qty = asQty(item.qty, 'La cantidad inicial', { allowZero: true });
+    if (qty <= 0) continue;
+    const product = await db.get(
+      'SELECT id, name, stock, cost_price, sale_price FROM products WHERE id = ? AND active = 1',
+      [id]
+    );
+    if (!product) throw new ApiError(404, `Producto ${id} no encontrado.`);
+    const cost =
+      item.cost === undefined || item.cost === null || item.cost === ''
+        ? Number(product.cost_price) || 0
+        : asMoney(item.cost, 'El costo');
+    const salePrice =
+      item.price === undefined || item.price === null || item.price === ''
+        ? Number(product.sale_price) || 0
+        : asMoney(item.price, 'El precio de venta');
+    const current = Number(product.stock) || 0;
+    const delta = roundQty(qty - current);
+    stmts.push(
+      {
+        sql: 'UPDATE products SET stock = ?, cost_price = ?, sale_price = ?, updated_at = ? WHERE id = ?',
+        params: [qty, cost, salePrice, now, id]
+      },
+      {
+        sql: `INSERT INTO stock_movements
+          (product_id, type, qty, stock_after, cost, note, ref_type, ref_id, created_at)
+          VALUES (?, 'inicial', ?, ?, ?, ?, 'inicial', NULL, ?)`,
+        params: [
+          id,
+          delta,
+          qty,
+          cost,
+          text(body.note, 160) || 'Carga inicial de mercancía',
+          now
+        ]
+      }
+    );
+    products += 1;
+    units = roundQty(units + qty);
+    value = round2(value + qty * cost);
+  }
+
+  if (!stmts.length) {
+    throw new ApiError(400, 'Escribe al menos una cantidad mayor que cero.');
+  }
+
+  await db.batch(stmts);
+  return { ok: true, products, units, value };
+}
+
 export async function adjustStock(db, id, body) {
   const product = await getProductLite(db, id);
   if (!product) throw new ApiError(404, 'Producto no encontrado.');

@@ -29,6 +29,7 @@ import {
   updateProduct,
   updateQuote,
   adjustStock,
+  loadInitialStock,
   voidSale,
   getAuthRow
 } from './store.js';
@@ -510,6 +511,10 @@ export async function handleApi(ctx) {
     m = pathname.match(/^\/api\/products\/(\d+)\/adjust$/);
     if (m && method === 'POST') {
       return json(200, await adjustStock(db, Number(m[1]), ctx.body || {}));
+    }
+
+    if (pathname === '/api/inventory/initial' && method === 'POST') {
+      return json(200, await loadInitialStock(db, ctx.body || {}));
     }
 
     if (method === 'GET' && pathname === '/api/movements') {

@@ -114,14 +114,15 @@ function cartBaseQty(productId, presentationId = null) {
 }
 
 function addResult(result, qty = searchQty) {
-  if (!result || result.disabled) {
+  const quoting = cartMode === 'quote';
+  if (!result || (!quoting && result.disabled)) {
     toast('Producto sin stock disponible.', 'warn');
     return;
   }
   const amount = Math.max(0.001, Number(qty) || 1);
   const factor = Number(result.factor) || 1;
   const needed = amount * factor;
-  if (S.settings.allow_negative_stock === false) {
+  if (!quoting && S.settings.allow_negative_stock === false) {
     const already = cartBaseQty(result.product_id, result.presentation_id);
     if (already + needed > Number(result.stock) + 0.0001) {
       toast(`Stock insuficiente: disponible ${fmtQty(Number(result.stock) - already)} ${result.unit_label || 'UND'}.`, 'warn', 4200);
@@ -227,10 +228,11 @@ function renderResults(query = '', error = '') {
   }
   box.innerHTML = results.map((r, i) => {
     const isPres = r.kind === 'presentation';
+    const blocked = r.disabled && cartMode !== 'quote';
     const stockText = isPres
       ? `${fmtQty(r.factor)} UND`
       : `${fmtQty(r.stock)} ${r.unit_label || 'UND'}`;
-    return `<button type="button" class="result ${i === resultIndex ? 'sel' : ''} ${r.disabled ? 'disabled' : ''}" data-result="${i}">
+    return `<button type="button" class="result ${i === resultIndex ? 'sel' : ''} ${blocked ? 'disabled' : ''}" data-result="${i}">
       <span class="r-code">${esc(r.sku || r.barcode || '—')}</span>
       <span class="r-name">
         <strong>${esc(r.name)}${isPres ? ` <span class="tag">${esc(r.presentation_label)}</span>` : ''}</strong>
@@ -593,7 +595,7 @@ export function openPaymentModal({ mode = 'sale', quote = null, onDone = null } 
       </div>
       <div class="form-actions">
         <button type="button" class="btn" data-pay-cancel>Cancelar</button>
-        <button type="button" class="btn primary xl" data-pay-confirm style="margin:0;min-height:42px;font-size:14px">
+        <button type="button" class="btn primary xl" data-pay-confirm style="margin:0;min-height:46px;font-size:16px">
           ${mode === 'convert' ? 'CONVERTIR Y COBRAR' : 'CONFIRMAR COBRO'}
         </button>
       </div>`,
@@ -761,6 +763,7 @@ async function saveQuoteNow() {
     toast('El descuento supera el total de la cotización.', 'error');
     return;
   }
+  const wasEditing = Boolean(editingQuote?.id);
   const body = {
     request_id: wasEditing ? undefined : quoteRequestId || (quoteRequestId = crypto.randomUUID()),
     items: cart.map((it) => ({
@@ -774,7 +777,6 @@ async function saveQuoteNow() {
     customer_id: customer?.id || null,
     customer_name: customer?.name || 'Cliente'
   };
-  const wasEditing = Boolean(editingQuote?.id);
   try {
     setStatus('Guardando cotización...');
     const result = wasEditing
