@@ -6,11 +6,11 @@
 -- =========================================================
 
 -- settings: 28 fila(s)
-INSERT OR REPLACE INTO settings (key, value) VALUES ('store_name', '"Tornillería El Tornillo"');
-INSERT OR REPLACE INTO settings (key, value) VALUES ('store_doc', '"900.123.456-7"');
-INSERT OR REPLACE INTO settings (key, value) VALUES ('store_address', '"Calle 10 # 5-20"');
-INSERT OR REPLACE INTO settings (key, value) VALUES ('store_city', '"Bogotá"');
-INSERT OR REPLACE INTO settings (key, value) VALUES ('store_phone', '"300 123 4567"');
+INSERT OR REPLACE INTO settings (key, value) VALUES ('store_name', '"Distribuidora Central de Tornillos"');
+INSERT OR REPLACE INTO settings (key, value) VALUES ('store_doc', '"1054566880"');
+INSERT OR REPLACE INTO settings (key, value) VALUES ('store_address', '""');
+INSERT OR REPLACE INTO settings (key, value) VALUES ('store_city', '"La Dorada, Caldas"');
+INSERT OR REPLACE INTO settings (key, value) VALUES ('store_phone', '"3147713179"');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('store_footer', '"¡Gracias por su compra!"');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('receipt_note', '"Documento no fiscal. No válido como factura electrónica."');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('currency', '"$"');

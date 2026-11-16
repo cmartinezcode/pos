@@ -187,6 +187,11 @@ async function runSearch() {
   const parsed = parseSearchInput(input.value);
   searchQty = parsed.qty;
   updateSearchQtyBadge();
+  /* Sin texto no se busca ni se deja el menú abierto. */
+  if (!parsed.q) {
+    resetSearchResults();
+    return;
+  }
   const seq = ++searchSeq;
   try {
     const data = await api(`/api/search?q=${encodeURIComponent(parsed.q)}`);
@@ -248,6 +253,14 @@ function hideResults() {
     box.innerHTML = '';
   }
   resultIndex = -1;
+}
+
+/* Limpia la búsqueda y cancela respuestas pendientes. */
+function resetSearchResults() {
+  searchSeq++;
+  results = [];
+  resultsQuery = '';
+  hideResults();
 }
 
 async function submitCurrentSearch() {
@@ -811,20 +824,27 @@ export function initSale() {
   if (!search) return;
 
   search.addEventListener('focus', () => {
-    if (!results.length) runSearch();
+    if (!results.length && parseSearchInput(search.value).q) runSearch();
   });
   search.addEventListener('input', () => {
     clearTimeout(searchTimer);
     const parsed = parseSearchInput(search.value);
     searchQty = parsed.qty;
     updateSearchQtyBadge();
+    if (!parsed.q) {
+      resetSearchResults();
+      return;
+    }
     searchTimer = setTimeout(runSearch, 110);
   });
   search.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      if ($('#saleResults')?.hidden) runSearch();
-      else selectResult(1);
+      if ($('#saleResults')?.hidden) {
+        if (parseSearchInput(search.value).q) runSearch();
+      } else {
+        selectResult(1);
+      }
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       selectResult(-1);

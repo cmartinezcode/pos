@@ -228,11 +228,11 @@ export const PAYMENT_LABELS = {
 };
 
 export const DEFAULT_SETTINGS = {
-  store_name: 'Tornillería El Tornillo',
-  store_doc: '',
+  store_name: 'Distribuidora Central de Tornillos',
+  store_doc: '1054566880',
   store_address: '',
-  store_city: '',
-  store_phone: '',
+  store_city: 'La Dorada, Caldas',
+  store_phone: '3147713179',
   store_footer: '¡Gracias por su compra!',
   receipt_note: 'Documento no fiscal. No válido como factura electrónica.',
   currency: '$',

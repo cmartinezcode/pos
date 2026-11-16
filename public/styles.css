@@ -161,6 +161,11 @@ body[data-accent="paper"] {
   box-sizing: border-box;
 }
 
+/* El atributo hidden siempre gana, aunque el elemento tenga display propio. */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   height: 100%;
