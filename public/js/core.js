@@ -315,8 +315,28 @@ export function formDialog({ title, fields = [], submitLabel = 'Guardar', classN
 }
 
 /* ---------------- Receipt / impresión ---------------- */
+/* La Xprinter de 80 mm tiene 72 mm útiles. Dejamos 1 mm de holgura a cada
+   lado y repartimos el ancho entre las columnas configuradas. */
+const RECEIPT_CONTENT_MM = 70;
+
+export function receiptCols() {
+  const n = Math.round(Number(S.settings?.print_cols) || 0);
+  return n >= 32 && n <= 64 ? n : 42;
+}
+
+function receiptPrintFont(cols = receiptCols()) {
+  // En una monoespaciada cada carácter avanza ~0.605 em.
+  return `${(RECEIPT_CONTENT_MM / (cols * 0.605)).toFixed(2)}mm`;
+}
+
+function receiptPreviewFont(cols = receiptCols()) {
+  // El modal deja unos 278 px útiles para el texto.
+  return Math.max(9, Math.min(12.5, 278 / (cols * 0.605)));
+}
+
 export function browserPrint(text) {
   const area = $('#printArea');
+  area.style.setProperty('--print-font', receiptPrintFont());
   area.innerHTML = `<div class="receipt-paper">${esc(text)}</div>`;
   setTimeout(() => {
     window.print();
@@ -329,15 +349,17 @@ export async function printServer(payload) {
 }
 
 export function showReceipt({ text, title = 'Ticket', saleId = null, quoteId = null }) {
+  const cols = receiptCols();
+  const previewFont = receiptPreviewFont(cols).toFixed(1);
   const { close } = openModal({
     title,
     className: 'small',
-    html: `<div class="receipt-paper" data-receipt-text>${esc(text)}</div>
+    html: `<div class="receipt-paper" data-receipt-text style="font-size:${previewFont}px">${esc(text)}</div>
       <div class="receipt-actions">
         <button type="button" class="btn primary" data-print-browser>Imprimir 80 mm</button>
         <button type="button" class="btn" data-receipt-close>Cerrar</button>
       </div>
-      <div class="mini-note" data-print-note style="text-align:center">Se abre el diálogo de impresión del navegador. También puedes guardar como PDF.</div>`,
+      <div class="mini-note" data-print-note style="text-align:center">${cols} columnas · 80 mm. Se abre el diálogo de impresión del navegador; elige papel 80 mm, márgenes “Ninguno” y escala 100 %.</div>`,
     onMount(modal, closeFn) {
       $('[data-print-browser]', modal).addEventListener('click', () => browserPrint(text));
       $('[data-receipt-close]', modal).addEventListener('click', () => closeFn());
@@ -521,10 +543,11 @@ export function showHelp() {
         <div class="catalog-box">
           <h3>Ticket 80 mm</h3>
           <div style="line-height:1.8">
-            El sistema genera ESC/POS de 48 columnas y codificación CP437.
-            La impresión directa usa <b>/dev/usb/lp0</b> en Linux; también puedes
-            imprimir desde el navegador o por red TCP 9100. El ancho y los datos
-            del negocio se configuran en <kbd>F10</kbd>.
+            El sistema genera ESC/POS (42 columnas, CP437), el estándar de las
+            térmicas Xprinter de 80 mm (72 mm útiles, 576 puntos). La impresión
+            directa usa <b>/dev/usb/lp0</b> en Linux; también puedes imprimir desde
+            el navegador o por red TCP 9100. El ancho y los datos del negocio se
+            configuran en <kbd>F10</kbd>.
           </div>
         </div>
         <div class="catalog-box">

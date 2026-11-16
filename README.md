@@ -283,6 +283,19 @@ En la nube el Worker no puede hablar con USB ni con la red local. El flujo es:
 2. **Imprimir 80 mm** abre el diálogo del navegador (PC o teléfono).
 3. Puedes elegir la impresora térmica o guardar como PDF.
 
+### Ajuste para Xprinter de 80 mm
+
+- Papel: **80 mm**. Zona imprimible real: **72 mm** (576 puntos a 203 dpi).
+- Columnas: **42** por defecto, con letra más grande y gruesa. También puedes
+  elegir 48 columnas si prefieres texto más compacto.
+- El ancho del texto se calcula en milímetros según las columnas, con 5 mm de
+  margen a cada lado, para que ninguna línea se salga de la tirilla.
+- En el diálogo del navegador elige la Xprinter, papel **80 mm**, márgenes
+  **Ninguno** y escala **100 %**. Desactiva encabezados y pies de página.
+- La vista previa usa el mismo ancho de columnas que el ticket impreso.
+- La tipografía del ticket es monoespaciada en negrita (DejaVu Sans Mono /
+  Consolas) para que los números y las columnas queden alineados.
+
 La opción **Imprimir al cobrar** queda guardada en la configuración. Cuando se
 use una impresora de red en el futuro, se puede añadir un pequeño puente local
 sin cambiar el modelo de datos.

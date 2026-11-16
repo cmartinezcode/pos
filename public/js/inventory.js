@@ -86,7 +86,7 @@ function renderMovements() {
     const cls = qty < 0 ? 'danger' : qty > 0 ? 'stock-ok' : 'dim';
     return `<tr>
       <td class="dim">${fmtDate(m.created_at)}</td>
-      <td>${esc(m.product_name)} <span class="code">${esc(m.sku || '')}</span></td>
+      <td class="item-name">${esc(m.product_name)} <span class="code">${esc(m.sku || '')}</span></td>
       <td>${esc(MOV_LABELS[m.type] || m.type)}</td>
       <td class="num ${cls}">${qty > 0 ? '+' : ''}${fmtQty(qty)} ${esc(m.unit_abbr || '')}</td>
       <td class="num">${fmtQty(m.stock_after)}</td>

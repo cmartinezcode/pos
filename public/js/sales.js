@@ -76,7 +76,7 @@ async function openSaleDetail(id) {
             <thead><tr><th>Cant</th><th>Producto</th><th class="num">Precio</th><th class="num">Desc.</th><th class="num">Total</th></tr></thead>
             <tbody>${(sale.items || []).map((it) => `<tr>
               <td class="num">${fmtQty(it.qty)} <span class="dim">${esc(it.unit_label)}</span></td>
-              <td>${esc(it.name)}${it.measure ? `<div class="p-meta">${esc(it.measure)}</div>` : ''}</td>
+              <td class="item-name">${esc(it.name)}${it.measure ? `<div class="p-meta">${esc(it.measure)}</div>` : ''}</td>
               <td class="num">${fmtMoney(it.unit_price)}</td>
               <td class="num">${fmtMoney(it.discount)}</td>
               <td class="num">${fmtMoney(it.subtotal)}</td>

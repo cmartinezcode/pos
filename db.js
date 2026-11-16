@@ -251,7 +251,7 @@ export const DEFAULT_SETTINGS = {
   print_device: '/dev/usb/lp0',
   print_host: '',
   print_port: 9100,
-  print_cols: 48,
+  print_cols: 42,
   cut_paper: true,
   auto_print: true,
   allow_negative_stock: true,

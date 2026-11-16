@@ -19,7 +19,7 @@ async function loadReports() {
     if ($('#repTopBody')) {
       $('#repTopBody').innerHTML = (data.topProducts || []).map((p) => `<tr>
         <td class="code">${esc(p.code || '—')}</td>
-        <td>${esc(p.name)}</td>
+        <td class="item-name">${esc(p.name)}</td>
         <td class="num">${fmtQty(p.qty)}</td>
         <td class="num">${fmtMoney(p.amount)}</td>
         <td class="num">${fmtMoney(p.cost)}</td>

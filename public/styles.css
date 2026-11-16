@@ -38,9 +38,12 @@
   --toast-bg: #112a46;
   --kbd-bg: #061323;
   --scheme: dark;
-  --font: "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace;
+  /* UI: sans de trazo grueso y buena altura de x para leer de pie.
+     Ticket: monoespaciada, para que las columnas del texto queden alineadas. */
+  --font: "DejaVu Sans", "Liberation Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "DejaVu Sans Mono", "Liberation Mono", "Consolas", "Courier New", monospace;
   --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 18px rgba(0, 0, 0, 0.35);
-  --mono-size: 13px;
+  --ui-size: 14px;
   --pad: 12px;
 }
 
@@ -170,9 +173,11 @@ body {
     var(--bg);
   color: var(--fg);
   font-family: var(--font);
-  font-size: var(--mono-size);
-  line-height: 1.35;
-  letter-spacing: 0.01em;
+  font-size: var(--ui-size);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
   color-scheme: var(--scheme);
   -webkit-text-size-adjust: 100%;
@@ -754,7 +759,9 @@ input[type="checkbox"] {
 .name-cell strong {
   display: block;
   color: var(--fg-bright);
-  font-weight: 500;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 .name-cell small {
@@ -911,7 +918,8 @@ input[type="checkbox"] {
 .r-name strong {
   display: block;
   color: var(--fg-bright);
-  font-weight: 500;
+  font-weight: 700;
+  text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1016,13 +1024,22 @@ input[type="checkbox"] {
 
 .p-name {
   color: var(--fg-bright);
-  font-weight: 500;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 .p-meta {
   color: var(--fg-dim);
   font-size: 10px;
   margin-top: 1px;
+}
+
+/* Nombres de producto siempre en mayúsculas en las listas y documentos. */
+.item-name {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 .stepper {
@@ -1661,9 +1678,11 @@ input[type="checkbox"] {
   padding: 12px;
   background: #f6f3e8;
   color: #111;
-  font-family: var(--font);
+  font-family: var(--font-mono);
   font-size: 11px;
-  line-height: 1.28;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
   white-space: pre;
   overflow-x: auto;
   box-shadow: 0 8px 35px rgba(0, 0, 0, 0.6);
@@ -1717,6 +1736,8 @@ input[type="checkbox"] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 600;
+  text-transform: uppercase;
 }
 
 .catalog-row .count {
@@ -1780,13 +1801,26 @@ input[type="checkbox"] {
   border-color: var(--cyan);
 }
 
-/* ---------------- Impresión ---------------- */
+/* ---------------- Impresión térmica 80 mm ----------------
+   Zona útil Xprinter 80 mm: 72 mm (576 puntos a 203 dpi).
+   Dejamos 5 mm de margen a cada lado y calculamos el tamaño de letra
+   en milímetros según las columnas, para que el texto nunca se desborde. */
 #printArea {
   display: none;
 }
 
 @media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  html,
   body {
+    width: auto;
+    height: auto;
+    margin: 0 !important;
+    padding: 0 !important;
     background: #fff !important;
     color: #000 !important;
     overflow: visible !important;
@@ -1798,22 +1832,30 @@ input[type="checkbox"] {
 
   #printArea {
     display: block !important;
+    width: 80mm;
+    margin: 0;
+    padding: 0;
     color: #000;
     background: #fff;
   }
 
   #printArea .receipt-paper {
-    width: auto;
-    box-shadow: none;
-    padding: 0;
+    width: 80mm;
+    max-width: 80mm;
+    margin: 0 auto;
+    padding: 2mm 5mm 4mm;
     background: #fff;
     color: #000;
-    font-size: 10pt;
-  }
-
-  @page {
-    size: 80mm auto;
-    margin: 2mm;
+    font-family: var(--font-mono);
+    font-size: var(--print-font, 2.76mm);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0;
+    white-space: pre;
+    overflow: hidden;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 
@@ -1828,7 +1870,7 @@ input[type="checkbox"] {
 /* Pantallas grandes: aprovechar el espacio sin agrandar en exceso */
 @media (min-width: 1500px) {
   :root {
-    --mono-size: 14px;
+    --ui-size: 15px;
     --pad: 16px;
   }
 
@@ -1869,7 +1911,7 @@ input[type="checkbox"] {
 
 @media (min-width: 2100px) {
   :root {
-    --mono-size: 15px;
+    --ui-size: 16px;
     --pad: 22px;
   }
 
@@ -2465,4 +2507,43 @@ input[type="checkbox"] {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------------- Legibilidad de mostrador ----------------
+   Texto más grande y grueso que el original de consola, pensado para
+   leer de pie y a distancia media sobre la mesa de venta. */
+.tab {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.btn {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.data {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.data th {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mini-note,
+.p-meta,
+.r-name small,
+.name-cell small,
+.code {
+  font-size: 11px;
 }

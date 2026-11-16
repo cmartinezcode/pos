@@ -28,7 +28,7 @@ INSERT OR REPLACE INTO settings (key, value) VALUES ('print_method', '"tcp"');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('print_device', '"/dev/usb/lp0"');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('print_host', '""');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('print_port', '9100');
-INSERT OR REPLACE INTO settings (key, value) VALUES ('print_cols', '48');
+INSERT OR REPLACE INTO settings (key, value) VALUES ('print_cols', '42');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('cut_paper', 'true');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('auto_print', 'true');
 INSERT OR REPLACE INTO settings (key, value) VALUES ('allow_negative_stock', 'false');
