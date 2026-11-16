@@ -364,7 +364,7 @@ export function showReceipt({ text, title = 'Ticket', saleId = null, quoteId = n
         <button type="button" class="btn primary" data-print-browser>Imprimir 80 mm</button>
         <button type="button" class="btn" data-receipt-close>Cerrar</button>
       </div>
-      <div class="mini-note" data-print-note style="text-align:center">${cols} columnas · 80 mm. Se abre el diálogo de impresión del navegador; elige papel 80 mm, márgenes “Ninguno” y escala 100 %.</div>`,
+      <div class="mini-note" data-print-note style="text-align:center">${cols} columnas · 80 mm. En el diálogo elige la impresora térmica, papel 80 mm, márgenes “Ninguno” y escala 100 %. Si aparece una hoja Carta/A4, cambia el papel a 80 mm.</div>`,
     onMount(modal, closeFn) {
       $('[data-print-browser]', modal).addEventListener('click', () => browserPrint(text));
       $('[data-receipt-close]', modal).addEventListener('click', () => closeFn());
