@@ -1414,6 +1414,15 @@ input[type="checkbox"] {
   padding-bottom: 20px;
 }
 
+/* Evita que un select con texto largo ensanche toda la columna. */
+.config-grid > *,
+.config-box > *,
+.form-grid > *,
+.config-box label,
+.form-grid label {
+  min-width: 0;
+}
+
 .config-box {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1660,11 +1669,17 @@ input[type="checkbox"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-bottom: 7px;
   color: var(--fg-dim);
   font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 1px;
+}
+
+.pres-editor-head span {
+  min-width: 0;
 }
 
 .pres-row {
@@ -1805,6 +1820,17 @@ input[type="checkbox"] {
   gap: 12px;
 }
 
+.catalog-grid > *,
+.catalog-box > *,
+.catalog-row > *,
+.catalog-add input {
+  min-width: 0;
+}
+
+.catalog-add {
+  flex-wrap: wrap;
+}
+
 .catalog-box {
   border: 1px solid var(--line-soft);
   padding: 9px;
@@ -1909,6 +1935,45 @@ input[type="checkbox"] {
    en milímetros según las columnas, para que el texto nunca se desborde. */
 #printArea {
   display: none;
+}
+
+/* ---------------- Legibilidad de mostrador ----------------
+   Texto más grande y grueso que el original de consola, pensado para
+   leer de pie y a distancia media sobre la mesa de venta. */
+.tab {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.btn {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.data {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.data th {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.mini-note,
+.p-meta,
+.r-name small,
+.name-cell small,
+.code {
+  font-size: 14px;
 }
 
 @media print {
@@ -2039,7 +2104,7 @@ input[type="checkbox"] {
 @media (max-width: 1040px) {
   .tab {
     padding: 7px 9px;
-    font-size: 14px;
+    font-size: 15px;
     letter-spacing: 0.4px;
   }
 }
@@ -2163,10 +2228,19 @@ input[type="checkbox"] {
     font-size: 13px;
   }
 
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    padding-bottom: 4px;
+    overflow: visible;
+  }
+
   .tab {
-    padding: 8px 10px;
-    font-size: 14px;
-    letter-spacing: 0.5px;
+    padding: 9px 4px;
+    font-size: 17px;
+    letter-spacing: 0.2px;
+    text-align: center;
   }
 
   .tab kbd {
@@ -2234,6 +2308,15 @@ input[type="checkbox"] {
     display: none;
   }
 
+  .statusbar {
+    font-size: 15px;
+  }
+
+  .view-title {
+    font-size: 16px;
+    letter-spacing: 1.2px;
+  }
+
   .kpis {
     gap: 6px;
   }
@@ -2244,6 +2327,11 @@ input[type="checkbox"] {
 
   .kpi b {
     font-size: 19px;
+  }
+
+  #statusPrinter {
+    white-space: normal;
+    line-height: 1.25;
   }
 
   .pay-methods {
@@ -2330,6 +2418,7 @@ input[type="checkbox"] {
     position: sticky;
     bottom: 0;
     z-index: 2;
+    flex-wrap: wrap;
     margin-top: 12px;
     padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
     background: var(--panel);
@@ -2355,20 +2444,17 @@ input[type="checkbox"] {
 
 @media (max-width: 560px) {
   .tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
-    padding-bottom: 4px;
-    overflow: visible;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
   }
 
   .tab {
     top: 0;
-    padding: 8px 2px;
+    padding: 9px 4px;
     border: 1px solid var(--line-soft);
     border-bottom: none;
+    font-size: 18px;
     text-align: center;
-    letter-spacing: 0.2px;
   }
 
   .tab.active {
@@ -2392,6 +2478,64 @@ input[type="checkbox"] {
 
   .cell-input {
     width: 58px;
+  }
+
+  /* Carga inicial: tarjetas en vez de tabla ancha. */
+  .initial-load-wrap {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .initial-load-table {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .initial-load-table thead {
+    display: none;
+  }
+
+  .initial-load-table,
+  .initial-load-table tbody,
+  .initial-load-table tr,
+  .initial-load-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .initial-load-table tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .initial-load-table td {
+    padding: 3px 0;
+    text-align: left;
+  }
+
+  .initial-load-table td::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 88px;
+    color: var(--fg-dim);
+    font-size: 13px;
+  }
+
+  .initial-load-table .name-cell {
+    margin-bottom: 4px;
+  }
+
+  .initial-load-table .name-cell::before {
+    display: none;
+  }
+
+  .initial-load-table .cell-input {
+    width: calc(100% - 92px);
+    max-width: 160px;
+  }
+
+  .initial-load-total {
+    gap: 8px 14px;
   }
 
   .config-box {
@@ -2420,6 +2564,10 @@ input[type="checkbox"] {
     font-size: 22px;
   }
 
+  .brand-text {
+    font-size: 16px;
+  }
+
   .clock span {
     display: none;
   }
@@ -2429,8 +2577,8 @@ input[type="checkbox"] {
   }
 
   .tab {
-    padding: 7px 8px;
-    font-size: 13px;
+    padding: 9px 4px;
+    font-size: 18px;
   }
 
   .tab kbd {
@@ -2438,7 +2586,7 @@ input[type="checkbox"] {
   }
 
   .view-title {
-    font-size: 14px;
+    font-size: 16px;
     letter-spacing: 1.2px;
   }
 
@@ -2490,6 +2638,7 @@ input[type="checkbox"] {
   .config-actions .btn,
   .config-actions .btn.xl {
     width: 100%;
+    white-space: normal;
   }
 
   .status-keys {
@@ -2498,6 +2647,13 @@ input[type="checkbox"] {
 
   #statusPrinter {
     margin-left: 0;
+  }
+}
+
+/* En 320 px “Cotizaciones” no cabe a 18 px; se mantiene legible sin cortarse. */
+@media (max-width: 360px) {
+  .tab {
+    font-size: 17px;
   }
 }
 
@@ -2609,43 +2765,4 @@ input[type="checkbox"] {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* ---------------- Legibilidad de mostrador ----------------
-   Texto más grande y grueso que el original de consola, pensado para
-   leer de pie y a distancia media sobre la mesa de venta. */
-.tab {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
-
-.btn {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.data {
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.data th {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-input,
-select,
-textarea {
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.mini-note,
-.p-meta,
-.r-name small,
-.name-cell small,
-.code {
-  font-size: 14px;
 }

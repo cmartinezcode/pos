@@ -216,14 +216,14 @@ export async function openInitialLoadModal() {
       return `<tr data-initial-row data-search="${esc(search)}" data-stock="${Number(p.stock) || 0}">
         <td class="name-cell"><strong>${esc(p.name)}</strong>
           <small>${esc([p.sku, p.category_name, p.measure].filter(Boolean).join(' · ') || 'Sin código')}</small></td>
-        <td class="num dim">${fmtQty(p.stock)} <span>${esc(p.unit_abbr || '')}</span></td>
-        <td class="num"><input class="cell-input" data-initial-qty data-id="${p.id}"
+        <td class="num dim" data-label="Stock">${fmtQty(p.stock)} <span>${esc(p.unit_abbr || '')}</span></td>
+        <td class="num" data-label="Cantidad"><input class="cell-input" data-initial-qty data-id="${p.id}"
               inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Cantidad inicial de ${esc(p.name)}"></td>
-        <td class="num"><input class="cell-input" data-initial-cost data-id="${p.id}"
+        <td class="num" data-label="Costo"><input class="cell-input" data-initial-cost data-id="${p.id}"
               inputmode="decimal" autocomplete="off" value="${Number(p.cost_price) || 0}" aria-label="Costo de ${esc(p.name)}"></td>
-        <td class="num"><input class="cell-input" data-initial-price data-id="${p.id}"
+        <td class="num" data-label="Precio"><input class="cell-input" data-initial-price data-id="${p.id}"
               inputmode="decimal" autocomplete="off" value="${Number(p.sale_price) || 0}" aria-label="Precio de venta de ${esc(p.name)}"></td>
-        <td class="num" data-initial-subtotal>$ 0</td>
+        <td class="num" data-label="Subtotal" data-initial-subtotal>$ 0</td>
       </tr>`;
     })
     .join('');
