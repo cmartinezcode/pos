@@ -201,7 +201,7 @@ Las migraciones locales se aplican con `npm run cf:migrate:local`.
 - Login propio, sin depender de Cloudflare Access ni de un dominio.
 - Contraseña con PBKDF2-SHA-256 (sal aleatoria por instalación).
 - Cookie de sesión `HttpOnly; Secure; SameSite=Strict`, firmada con HMAC-SHA-256
-  y válida 30 días.
+  y válida 1 hora. Al vencer, el POS vuelve al login automáticamente.
 - Límite de intentos: 8 fallos por IP en 15 minutos.
 - Toda la API exige sesión salvo `/api/login`, `/api/session` y `/api/health`.
 - Las páginas `/` e `/index.html` redirigen al login si no hay sesión.

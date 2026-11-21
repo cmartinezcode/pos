@@ -7,7 +7,7 @@ import { ApiError } from './errors.js';
 import { getAuthRow, saveAuthRow } from './store.js';
 
 const COOKIE = 'mostrador_session';
-const SESSION_TTL = 60 * 60 * 24 * 30; // 30 días
+const SESSION_TTL = 60 * 60; // 1 hora
 const MAX_FAILURES = 8;
 const WINDOW_MS = 15 * 60 * 1000;
 const CLEAN_MS = 7 * 24 * 60 * 60 * 1000;
@@ -136,7 +136,7 @@ export async function verifySession(secret, token, now = Date.now()) {
   if (!safeEqual(signature, expected)) return null;
   try {
     const data = JSON.parse(decoder.decode(fromB64url(payload)));
-    if (!data?.exp || Number(data.exp) < now) return null;
+    if (!data?.exp || Number(data.exp) <= now) return null;
     return data;
   } catch {
     return null;

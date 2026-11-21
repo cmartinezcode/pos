@@ -157,7 +157,10 @@ export async function handleApi(ctx) {
 
     if (pathname === '/api/session' && method === 'GET') {
       const { local, session } = await currentSession(ctx);
-      return json(200, { authenticated: local || Boolean(session), local });
+      const expiresIn = local || !session
+        ? 0
+        : Math.max(0, Math.floor((Number(session.exp) - Date.now()) / 1000));
+      return json(200, { authenticated: local || Boolean(session), local, expiresIn });
     }
 
     if (pathname === '/api/login' && method === 'POST') {

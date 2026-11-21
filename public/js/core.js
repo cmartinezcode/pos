@@ -20,6 +20,8 @@ export const S = {
   booted: false
 };
 
+let sessionTimer = null;
+
 export const STATUS_LABELS = {
   borrador: 'Borrador',
   enviada: 'Enviada',
@@ -141,6 +143,33 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
     throw new Error(message || `Error ${res.status}`);
   }
   return data;
+}
+
+/* La sesión vence a la hora en el servidor; aquí se cierra también la pantalla. */
+export async function watchSession() {
+  if (sessionTimer) {
+    clearTimeout(sessionTimer);
+    sessionTimer = null;
+  }
+  try {
+    const info = await api('/api/session');
+    if (!info.authenticated) {
+      window.location.replace('/login');
+      return;
+    }
+    if (info.local) return;
+    const ms = Math.max(1000, Number(info.expiresIn || 0) * 1000 + 500);
+    sessionTimer = setTimeout(async () => {
+      try {
+        await api('/api/logout', { method: 'POST' });
+      } catch {
+        /* La cookie ya venció; de todas formas se vuelve al login. */
+      }
+      window.location.replace('/login');
+    }, ms);
+  } catch {
+    /* api() ya redirige al login si la respuesta fue 401. */
+  }
 }
 
 /* ---------------- Avisos y barra de estado ---------------- */
@@ -625,5 +654,6 @@ export async function boot() {
   S.booted = true;
   setStatus('Listo. Escanea un producto o pulsa F1 para ver la ayuda.');
   await switchView('venta');
+  void watchSession();
   fire('mostrador:boot');
 }
