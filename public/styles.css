@@ -306,27 +306,9 @@ body.scanlines .scanlines {
 .brand-logo {
   display: block;
   width: auto;
-  height: 30px;
+  height: 38px;
   max-width: 100%;
   object-fit: contain;
-}
-
-.brand-pos {
-  display: flex;
-  flex-direction: column;
-  color: var(--fg-bright);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.brand-pos small {
-  margin-top: 3px;
-  color: var(--amber);
-  font-size: 10px;
-  letter-spacing: 1.5px;
 }
 
 .brand-text {
@@ -2077,7 +2059,7 @@ textarea {
   }
 
   .brand-logo {
-    height: 34px;
+    height: 42px;
   }
 
   .sale-grid {
@@ -2237,7 +2219,7 @@ textarea {
   }
 
   .brand-logo {
-    height: 26px;
+    height: 34px;
   }
 
   .brand-text {
@@ -2599,7 +2581,7 @@ textarea {
   }
 
   .brand-logo {
-    height: 24px;
+    height: 30px;
   }
 
   .brand-text {
@@ -2708,7 +2690,7 @@ textarea {
   }
 
   .brand-logo {
-    height: 26px;
+    height: 34px;
   }
 
   .tabs {
