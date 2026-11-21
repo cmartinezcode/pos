@@ -303,6 +303,32 @@ body.scanlines .scanlines {
   text-shadow: 0 0 10px rgba(var(--amber-rgb), 0.35);
 }
 
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 30px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.brand-pos {
+  display: flex;
+  flex-direction: column;
+  color: var(--fg-bright);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brand-pos small {
+  margin-top: 3px;
+  color: var(--amber);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
 .brand-text {
   display: flex;
   flex-direction: column;
@@ -2050,6 +2076,10 @@ textarea {
     font-size: 31px;
   }
 
+  .brand-logo {
+    height: 34px;
+  }
+
   .sale-grid {
     grid-template-columns: minmax(0, 1fr) 380px;
   }
@@ -2204,6 +2234,10 @@ textarea {
 
   .brand-mark {
     font-size: 24px;
+  }
+
+  .brand-logo {
+    height: 26px;
   }
 
   .brand-text {
@@ -2564,6 +2598,10 @@ textarea {
     font-size: 22px;
   }
 
+  .brand-logo {
+    height: 24px;
+  }
+
   .brand-text {
     font-size: 16px;
   }
@@ -2667,6 +2705,10 @@ textarea {
 
   .brand-mark {
     font-size: 23px;
+  }
+
+  .brand-logo {
+    height: 26px;
   }
 
   .tabs {
