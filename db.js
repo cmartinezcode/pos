@@ -255,6 +255,11 @@ export const DEFAULT_SETTINGS = {
   cut_paper: true,
   auto_print: true,
   allow_negative_stock: true,
+  ticket_datetime_enabled: false,
+  ticket_date: '',
+  ticket_time: '',
+  ticket_extended: true,
+  ticket_extra_lines: 4,
   accent: 'central',
   scanlines: false
 };

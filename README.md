@@ -328,6 +328,21 @@ En la nube el Worker no puede hablar con USB ni con la red local. El flujo es:
   tamaño de papel a 80 mm: el navegador está usando el papel equivocado.
 - La vista previa usa el mismo ancho de columnas que el ticket impreso.
 
+### Fecha, hora y ticket extendido
+
+En **Configuración → Fecha y hora del ticket** puedes activar **Usar fecha y hora
+personalizada** y escribir la fecha (`AAAA-MM-DD`) y la hora (`HH:MM`) que deben
+aparecer en el ticket. El cambio es solo de impresión: la venta o cotización
+conserva su fecha real en la base de datos y en los reportes. La vigencia de las
+cotizaciones nunca se sobrescribe.
+
+El mismo apartado tiene **Ticket extendido con más datos**, activo por defecto.
+Agrega número de ticket, fecha, cliente con documento/teléfono/dirección cuando
+están registrados, cantidad de ítems, código de cada producto, IVA por línea,
+total de líneas, observaciones y un avance extra de papel configurable
+(`Líneas extra al final`, de 0 a 12). Desactívalo si prefieres el ticket corto
+original.
+
 La opción **Imprimir al cobrar** queda guardada en la configuración. Cuando se
 use una impresora de red en el futuro, se puede añadir un pequeño puente local
 sin cambiar el modelo de datos.

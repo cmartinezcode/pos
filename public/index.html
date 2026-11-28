@@ -405,6 +405,16 @@
           </fieldset>
 
           <fieldset class="panel config-box">
+            <legend>FECHA Y HORA DEL TICKET</legend>
+            <label class="check f2"><input name="ticket_datetime_enabled" type="checkbox"> Usar fecha y hora personalizada</label>
+            <label>Fecha<input name="ticket_date" type="date"></label>
+            <label>Hora<input name="ticket_time" type="time"></label>
+            <label class="check f2"><input name="ticket_extended" type="checkbox"> Ticket extendido con más datos</label>
+            <label>Líneas extra al final<input name="ticket_extra_lines" type="number" min="0" max="12"></label>
+            <div class="f2 mini-note">La fecha y hora elegidas solo se imprimen en el ticket; la venta conserva su fecha real. El ticket extendido agrega códigos, IVA por línea, datos del cliente y más avance de papel.</div>
+          </fieldset>
+
+          <fieldset class="panel config-box">
             <legend>INTERFAZ</legend>
             <label>Color
               <select name="accent">

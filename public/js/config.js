@@ -6,8 +6,14 @@ import {
   showReceipt, browserPrint, renderPrinterStatus, normalizeTheme
 } from './core.js';
 
-const BOOL_FIELDS = ['prices_include_tax', 'cut_paper', 'auto_print', 'allow_negative_stock', 'scanlines'];
-const NUMBER_FIELDS = ['default_tax_rate', 'ticket_pad', 'quote_pad', 'quote_valid_days', 'print_port', 'print_cols'];
+const BOOL_FIELDS = [
+  'prices_include_tax', 'cut_paper', 'auto_print', 'allow_negative_stock', 'scanlines',
+  'ticket_datetime_enabled', 'ticket_extended'
+];
+const NUMBER_FIELDS = [
+  'default_tax_rate', 'ticket_pad', 'quote_pad', 'quote_valid_days', 'print_port', 'print_cols',
+  'ticket_extra_lines'
+];
 
 function fillForm() {
   const form = $('#configForm');
@@ -20,7 +26,21 @@ function fillForm() {
     if (el.type === 'checkbox') el.checked = Boolean(value);
     else if (value !== undefined && value !== null) el.value = String(value);
   }
+  syncTicketFields();
   updatePrinterBox();
+}
+
+/* Los campos dependientes se desactivan visualmente, pero se siguen guardando. */
+function syncTicketFields() {
+  const form = $('#configForm');
+  if (!form) return;
+  const customDate = Boolean(form.elements.ticket_datetime_enabled?.checked);
+  for (const name of ['ticket_date', 'ticket_time']) {
+    const el = form.elements[name];
+    if (el) el.disabled = !customDate;
+  }
+  const extra = form.elements.ticket_extra_lines;
+  if (extra) extra.disabled = !Boolean(form.elements.ticket_extended?.checked);
 }
 
 function updatePrinterBox() {
@@ -103,6 +123,8 @@ export function initConfig() {
   $('#btnChangePassword')?.addEventListener('click', changeAccessPassword);
   $('#btnLogout')?.addEventListener('click', logoutSession);
   $('#configForm')?.elements?.print_device?.addEventListener('change', updatePrinterBox);
+  $('#configForm')?.elements?.ticket_datetime_enabled?.addEventListener('change', syncTicketFields);
+  $('#configForm')?.elements?.ticket_extended?.addEventListener('change', syncTicketFields);
 }
 
 async function changeAccessPassword() {

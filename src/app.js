@@ -102,6 +102,23 @@ function csv(rows) {
   return '\uFEFF' + rows.map((r) => r.map(csvEscape).join(';')).join('\r\n') + '\r\n';
 }
 
+/* El ticket extendido muestra datos del cliente sin modificar la venta. */
+async function withCustomer(db, doc) {
+  if (!doc?.customer_id) return doc;
+  const customer = await db.get(
+    'SELECT doc, phone, address, email FROM customers WHERE id = ?',
+    [Number(doc.customer_id)]
+  );
+  if (!customer) return doc;
+  return {
+    ...doc,
+    customer_doc: customer.doc,
+    customer_phone: customer.phone,
+    customer_address: customer.address,
+    customer_email: customer.email
+  };
+}
+
 /* ---------------- autenticación ---------------- */
 
 function authEnabled(env) {
@@ -218,7 +235,9 @@ export async function handleApi(ctx) {
           'doc_title', 'quote_title', 'ticket_prefix', 'ticket_pad', 'quote_prefix',
           'quote_pad', 'quote_valid_days', 'default_tax_rate', 'prices_include_tax',
           'print_method', 'print_device', 'print_host', 'print_port', 'print_cols',
-          'cut_paper', 'auto_print', 'allow_negative_stock', 'accent', 'scanlines'
+          'cut_paper', 'auto_print', 'allow_negative_stock', 'accent', 'scanlines',
+          'ticket_datetime_enabled', 'ticket_date', 'ticket_time',
+          'ticket_extended', 'ticket_extra_lines'
         ]);
         const patch = {};
         for (const [k, v] of Object.entries(body)) {
@@ -230,6 +249,30 @@ export async function handleApi(ctx) {
           } catch {
             throw new ApiError(400, 'Zona horaria inválida.');
           }
+        }
+        for (const key of ['ticket_datetime_enabled', 'ticket_extended']) {
+          if (patch[key] !== undefined) patch[key] = Boolean(patch[key]);
+        }
+        if (patch.ticket_date !== undefined) {
+          const value = String(patch.ticket_date || '');
+          if (value) {
+            const date = new Date(`${value}T00:00:00Z`);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(date.getTime()) ||
+                date.toISOString().slice(0, 10) !== value) {
+              throw new ApiError(400, 'Fecha del ticket inválida.');
+            }
+          }
+          patch.ticket_date = value;
+        }
+        if (patch.ticket_time !== undefined) {
+          const value = String(patch.ticket_time || '');
+          if (value && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+            throw new ApiError(400, 'Hora del ticket inválida.');
+          }
+          patch.ticket_time = value;
+        }
+        if (patch.ticket_extra_lines !== undefined) {
+          patch.ticket_extra_lines = Math.min(12, Math.max(0, Number(patch.ticket_extra_lines) || 0));
         }
         /* En la nube solo se imprime desde el navegador. */
         if (patch.print_method !== undefined) patch.print_method = 'browser';
@@ -650,7 +693,8 @@ export async function handleApi(ctx) {
       }
       if (method === 'POST') {
         const sale = await insertSale(db, ctx.body || {});
-        return json(201, { ...sale, receipt: buildReceipt(sale, await getSettings(db)) });
+        const printable = await withCustomer(db, sale);
+        return json(201, { ...sale, receipt: buildReceipt(printable, await getSettings(db)) });
       }
     }
 
@@ -670,7 +714,8 @@ export async function handleApi(ctx) {
     if (m && method === 'GET') {
       const sale = await getSale(db, Number(m[1]));
       if (!sale) throw new ApiError(404, 'Venta no encontrada.');
-      return json(200, { text: buildReceipt(sale, await getSettings(db)) });
+      const printable = await withCustomer(db, sale);
+      return json(200, { text: buildReceipt(printable, await getSettings(db)) });
     }
 
     /* ---------- Cotizaciones ---------- */
@@ -698,7 +743,8 @@ export async function handleApi(ctx) {
       }
       if (method === 'POST') {
         const quote = await insertQuote(db, ctx.body || {});
-        return json(201, { ...quote, receipt: buildQuote(quote, await getSettings(db)) });
+        const printable = await withCustomer(db, quote);
+        return json(201, { ...quote, receipt: buildQuote(printable, await getSettings(db)) });
       }
     }
 
@@ -710,7 +756,8 @@ export async function handleApi(ctx) {
       if (method === 'GET') return json(200, quote);
       if (method === 'PUT') {
         const updated = await updateQuote(db, id, ctx.body || {});
-        return json(200, { ...updated, receipt: buildQuote(updated, await getSettings(db)) });
+        const printable = await withCustomer(db, updated);
+        return json(200, { ...updated, receipt: buildQuote(printable, await getSettings(db)) });
       }
     }
 
@@ -749,14 +796,16 @@ export async function handleApi(ctx) {
     if (m && method === 'POST') {
       const id = Number(m[1]);
       const result = await convertQuote(db, id, ctx.body || {});
-      return json(201, { ...result, receipt: buildReceipt(result.sale, await getSettings(db)) });
+      const printable = await withCustomer(db, result.sale);
+      return json(201, { ...result, receipt: buildReceipt(printable, await getSettings(db)) });
     }
 
     m = pathname.match(/^\/api\/quotes\/(\d+)\/receipt$/);
     if (m && method === 'GET') {
       const quote = await getQuote(db, Number(m[1]));
       if (!quote) throw new ApiError(404, 'Cotización no encontrada.');
-      return json(200, { text: buildQuote(quote, await getSettings(db)) });
+      const printable = await withCustomer(db, quote);
+      return json(200, { text: buildQuote(printable, await getSettings(db)) });
     }
 
     /* ---------- Reportes ---------- */
