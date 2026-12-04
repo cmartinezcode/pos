@@ -413,10 +413,50 @@ export async function handleApi(ctx) {
         );
       }
 
-      const pushProduct = (p) => {
+      /* Un código de barras de presentación debe abrir el producto con esa
+         presentación preseleccionada, aunque el nombre no coincida con la búsqueda. */
+      let exactPresentation = null;
+      if (q) {
+        exactPresentation = await db.get(
+          `SELECT pr.*
+           FROM presentations pr
+           JOIN products p ON p.id = pr.product_id
+           WHERE pr.barcode = ? AND p.active = 1
+           LIMIT 1`,
+          [q]
+        );
+        if (exactPresentation) {
+          const exactIndex = products.findIndex((p) => Number(p.id) === Number(exactPresentation.product_id));
+          if (exactIndex >= 0) {
+            const [exactProduct] = products.splice(exactIndex, 1);
+            products = [exactProduct, ...products];
+          } else {
+            const exactProduct = await db.get(`${baseSelect} AND p.id = ?`, [exactPresentation.product_id]);
+            if (exactProduct) products = [exactProduct, ...products];
+          }
+        }
+      }
+
+      const pushProduct = (p, presentationRows) => {
         const key = `p:${p.id}`;
         if (seen.has(key)) return;
         seen.add(key);
+        const presentations = (presentationRows || [])
+          .filter((pres) => Number(pres.qty) > 0)
+          .map((pres) => {
+            const qty = Number(pres.qty) || 1;
+            const price = Number(pres.price) || 0;
+            return {
+              id: Number(pres.id),
+              label: pres.label || '',
+              qty,
+              price,
+              total_price: round2(price * qty),
+              barcode: pres.barcode || '',
+              sellable: price > 0
+            };
+          });
+        const sellable = presentations.filter((pres) => pres.sellable);
         results.push({
           kind: 'product',
           key,
@@ -436,66 +476,30 @@ export async function handleApi(ctx) {
           cost_price: Number(p.cost_price),
           unit_label: p.unit_abbr || 'UND',
           factor: 1,
-          tax_rate: Number(p.tax_rate) || 0
+          tax_rate: Number(p.tax_rate) || 0,
+          presentation_count: sellable.length,
+          presentations,
+          preselected_presentation_id:
+            exactPresentation && Number(exactPresentation.product_id) === Number(p.id)
+              ? Number(exactPresentation.id)
+              : null
         });
       };
-
-      const pushPresentation = (p, pres) => {
-        const key = `r:${pres.id}`;
-        if (seen.has(key)) return;
-        seen.add(key);
-        results.push({
-          kind: 'presentation',
-          key,
-          product_id: p.id,
-          presentation_id: pres.id,
-          presentation_label: pres.label,
-          name: p.name,
-          sku: p.sku,
-          barcode: pres.barcode,
-          measure: p.measure,
-          category_name: p.category_name || '',
-          material: p.material,
-          brand: p.brand,
-          stock: Number(p.stock),
-          price: Number(p.price),
-          wholesale_price: Number(p.price),
-          cost_price: Number(p.cost_price),
-          unit_label: String(pres.label || 'CAJA').split(/\s+/)[0].toUpperCase().slice(0, 10),
-          factor: Number(pres.qty) || 1,
-          tax_rate: Number(p.tax_rate) || 0
-        });
-      };
-
-      if (q) {
-        const exactPres = await db.get(
-          `SELECT pr.*, p.name, p.sku, p.measure, p.material, p.brand, p.stock, p.cost_price,
-                  p.tax_rate, c.name AS category_name, u.abbr AS unit_abbr
-           FROM presentations pr
-           JOIN products p ON p.id = pr.product_id
-           LEFT JOIN categories c ON c.id = p.category_id
-           LEFT JOIN units u ON u.id = p.unit_id
-           WHERE pr.barcode = ? AND p.active = 1
-           LIMIT 1`,
-          [q]
-        );
-        if (exactPres) pushPresentation({ ...exactPres, id: exactPres.product_id, sale_price: exactPres.price }, exactPres);
-      }
 
       for (const p of products) {
-        pushProduct(p);
-        const presentations = await db.all('SELECT * FROM presentations WHERE product_id = ? ORDER BY sort, id', [
-          p.id
-        ]);
-        for (const pres of presentations) pushPresentation(p, pres);
+        const presentationRows = await db.all(
+          'SELECT * FROM presentations WHERE product_id = ? ORDER BY sort, id',
+          [p.id]
+        );
+        pushProduct(p, presentationRows);
       }
 
       const sliced = results.slice(0, 14);
       for (const r of sliced) {
-        if (r.kind === 'product' && r.stock <= 0 && settings.allow_negative_stock === false) r.disabled = true;
-        if (r.kind === 'presentation' && settings.allow_negative_stock === false && r.stock < r.factor) {
-          r.disabled = true;
-        }
+        if (settings.allow_negative_stock !== false) continue;
+        /* Con presentaciones el bloqueo se decide dentro del selector, porque
+           puede haber stock para unidades pero no para una caja completa. */
+        if (!r.presentation_count && r.stock <= 0) r.disabled = true;
       }
       return json(200, sliced);
     }

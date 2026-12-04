@@ -57,7 +57,7 @@ function presentationRow(data = {}) {
   row.innerHTML = `
     <input data-pres-label placeholder="Ej: Caja x 100" value="${esc(data.label || '')}">
     <input data-pres-qty placeholder="Cant." inputmode="decimal" value="${esc(data.qty ?? '')}">
-    <input data-pres-price placeholder="Precio" inputmode="decimal" value="${esc(data.price ?? '')}">
+    <input data-pres-price placeholder="Precio unitario" title="Precio por unidad dentro de la presentación" inputmode="decimal" value="${esc(data.price ?? '')}">
     <input data-pres-barcode placeholder="Código de barras" value="${esc(data.barcode || '')}">
     <button type="button" class="icon-btn" data-pres-del title="Quitar">×</button>`;
   return row;
@@ -162,7 +162,7 @@ async function openProductModal(id = null, preset = {}) {
             <button type="button" class="btn tiny" data-pres-add>+ Presentación</button>
           </div>
           <div data-pres-rows></div>
-          <div class="mini-note">Ej: “Caja x 100” convierte una venta en 100 unidades de inventario.</div>
+          <div class="mini-note">Ej: “Caja x 100” a $25/UND se vende a $2.500 la caja y descuenta 100 unidades de inventario. El precio se escribe por unidad, no por caja.</div>
         </div>
 
         <div class="form-actions">

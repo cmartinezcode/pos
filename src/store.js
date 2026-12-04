@@ -258,7 +258,11 @@ async function buildSaleLines(db, rawItems) {
       factor = Number(pres.qty) || 1;
       presentationId = pres.id;
       unitLabel = String(pres.label || 'CAJA').split(/\s+/)[0].toUpperCase().slice(0, 10);
-      if (raw.unit_price === undefined || raw.unit_price === '') unitPrice = pres.price;
+      /* El precio guardado en la presentación es por unidad; el POS vende
+         la presentación completa (precio unitario × unidades del empaque). */
+      if (raw.unit_price === undefined || raw.unit_price === '') {
+        unitPrice = round2(Number(pres.price) * factor);
+      }
     }
 
     const qty = asQty(raw.qty, `Cantidad de "${product.name}"`);
@@ -535,7 +539,9 @@ async function buildQuoteLines(db, rawItems) {
       factor = Number(pres.qty) || 1;
       unitLabel = String(pres.label || 'CAJA').split(/\s+/)[0].toUpperCase().slice(0, 10);
       presentationId = pres.id;
-      if (raw.unit_price === undefined || raw.unit_price === '') unitPrice = pres.price;
+      if (raw.unit_price === undefined || raw.unit_price === '') {
+        unitPrice = round2(Number(pres.price) * factor);
+      }
     }
     const qty = asQty(raw.qty, 'Cantidad');
     const discount = asMoney(raw.discount || 0, 'Descuento');

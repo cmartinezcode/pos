@@ -986,6 +986,14 @@ input[type="checkbox"] {
   font-size: 15px;
 }
 
+.r-price small {
+  display: block;
+  color: var(--fg-dim);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+}
+
 .r-add {
   text-align: center;
   color: var(--fg-dim);
@@ -1002,6 +1010,216 @@ input[type="checkbox"] {
   vertical-align: 1px;
   margin-left: 4px;
   white-space: nowrap;
+}
+
+/* Selector de presentación al vender */
+.modal.pres-picker-modal {
+  width: min(720px, 96vw);
+}
+
+.pres-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pres-picker-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.pp-product {
+  min-width: 0;
+}
+
+.pp-product strong {
+  display: block;
+  color: var(--fg-bright);
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.pp-product small {
+  display: block;
+  margin-top: 3px;
+  color: var(--fg-dim);
+  font-size: 13px;
+}
+
+.pp-stock {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 13px;
+  text-align: right;
+}
+
+.pres-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pres-option {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 9px 10px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel-2);
+  cursor: pointer;
+}
+
+.pres-option:hover {
+  border-color: var(--line-bright);
+}
+
+.pres-option.sel {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.08);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.pres-option.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pres-option input[type="radio"] {
+  grid-row: 1 / span 2;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.po-main {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+.po-label {
+  display: block;
+  color: var(--fg-bright);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.po-sub {
+  display: block;
+  color: var(--fg-dim);
+  font-size: 12px;
+}
+
+.po-price {
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--accent);
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.po-price small {
+  display: block;
+  color: var(--fg-dim);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.po-stock {
+  grid-column: 3;
+  grid-row: 2;
+  color: var(--fg-dim);
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pres-picker-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.pres-qty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--fg-dim);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.pres-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: right;
+}
+
+.pres-summary span {
+  color: var(--fg-dim);
+  font-size: 12px;
+}
+
+.pres-summary strong {
+  color: var(--accent);
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.pres-hint {
+  min-height: 16px;
+  color: var(--amber);
+  font-size: 13px;
+}
+
+#ppQty.invalid {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+@media (max-width: 560px) {
+  .pres-picker-head,
+  .pres-picker-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pp-stock,
+  .pres-summary {
+    text-align: left;
+  }
+
+  .pres-option {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+
+  .po-price,
+  .po-stock {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .po-price {
+    grid-row: 3;
+  }
+
+  .po-stock {
+    grid-row: 4;
+  }
 }
 
 .cart-bar {

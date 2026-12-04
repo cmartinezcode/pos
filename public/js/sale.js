@@ -107,10 +107,51 @@ export function resetSaleState({ keepCustomer = false } = {}) {
   renderCart();
 }
 
-function cartBaseQty(productId, presentationId = null) {
+function cartProductBaseQty(productId) {
   return cart
-    .filter((it) => it.product_id === productId && (it.presentation_id || null) === (presentationId || null))
+    .filter((it) => it.product_id === productId)
     .reduce((sum, it) => sum + Number(it.qty) * Number(it.factor || 1), 0);
+}
+
+function presentationOptions(result) {
+  const unitLabel = result.unit_label || 'UND';
+  const stock = Number(result.stock) || 0;
+  const unit = {
+    key: 'unit',
+    kind: 'product',
+    presentation_id: null,
+    label: unitLabel,
+    unit_label: unitLabel,
+    factor: 1,
+    price: Number(result.price) || 0,
+    total_price: Number(result.price) || 0,
+    barcode: result.barcode || '',
+    sellable: (Number(result.price) || 0) > 0
+  };
+  const rows = Array.isArray(result.presentations) ? result.presentations : [];
+  const presentations = rows
+    .filter((pres) => Number(pres.qty) > 0)
+    .map((pres) => {
+      const factor = Number(pres.qty) || 1;
+      const price = Number(pres.price) || 0;
+      return {
+        key: `pres-${pres.id}`,
+        kind: 'presentation',
+        presentation_id: Number(pres.id),
+        label: pres.label || `Presentación x ${fmtQty(factor)}`,
+        unit_label: String(pres.label || 'CAJA').split(/\s+/)[0].toUpperCase().slice(0, 10),
+        factor,
+        price,
+        total_price: round2(price * factor),
+        barcode: pres.barcode || '',
+        sellable: price > 0
+      };
+    });
+  return { unit, presentations, stock, unitLabel };
+}
+
+function availableBaseFor(result) {
+  return Math.max(0, (Number(result.stock) || 0) - cartProductBaseQty(result.product_id));
 }
 
 function addResult(result, qty = searchQty) {
@@ -123,9 +164,11 @@ function addResult(result, qty = searchQty) {
   const factor = Number(result.factor) || 1;
   const needed = amount * factor;
   if (!quoting && S.settings.allow_negative_stock === false) {
-    const already = cartBaseQty(result.product_id, result.presentation_id);
+    const already = cartProductBaseQty(result.product_id);
     if (already + needed > Number(result.stock) + 0.0001) {
-      toast(`Stock insuficiente: disponible ${fmtQty(Number(result.stock) - already)} ${result.unit_label || 'UND'}.`, 'warn', 4200);
+      const availableBase = Math.max(0, Number(result.stock) - already);
+      const available = factor > 1 ? Math.floor(availableBase / factor) : availableBase;
+      toast(`Stock insuficiente: disponible ${fmtQty(available)} ${result.unit_label || 'UND'}.`, 'warn', 4200);
       return;
     }
   }
@@ -165,6 +208,212 @@ function addResult(result, qty = searchQty) {
   const line = cart[selectedLine];
   setStatus(`+ ${fmtQty(amount)} ${line.unit_label} · ${line.name}${line.presentation_label ? ` (${line.presentation_label})` : ''}`);
   saveCartState();
+}
+
+/* ---------------- Selector de presentación ---------------- */
+function hasSellablePresentations(result) {
+  if (!result) return false;
+  if (Number(result.presentation_count) > 0) return true;
+  return Array.isArray(result.presentations) && result.presentations.some((pres) => Number(pres.price) > 0);
+}
+
+function chooseResult(result, qty = searchQty) {
+  if (!result) return;
+  if (result.kind === 'presentation') {
+    addResult(result, qty);
+    return;
+  }
+  if (!hasSellablePresentations(result)) {
+    addResult(result, qty);
+    return;
+  }
+  openPresentationPicker(result, qty);
+}
+
+function openPresentationPicker(result, initialQty = 1) {
+  const { unit, presentations, stock, unitLabel } = presentationOptions(result);
+  const options = [unit, ...presentations];
+  const quoting = cartMode === 'quote';
+  const limitStock = !quoting && S.settings.allow_negative_stock === false;
+  const availableBase = availableBaseFor(result);
+
+  const availableFor = (option) => {
+    const base = limitStock ? availableBase : stock;
+    if (option.factor <= 1) return base;
+    return Math.floor(base / option.factor);
+  };
+
+  const preselected = Number(result.preselected_presentation_id);
+  const initialOption = options.findIndex((option) => option.presentation_id && option.presentation_id === preselected && option.sellable);
+  let selected = initialOption >= 0 ? initialOption : options.findIndex((option) => option.sellable);
+  if (selected < 0) selected = 0;
+  let qty = Math.max(0.001, Number(initialQty) || 1);
+
+  const optionHtml = options.map((option, index) => {
+    const available = availableFor(option);
+    const blocked = option.sellable === false || (limitStock && available < 1);
+    const unitText = option.factor > 1
+      ? `${fmtMoney(option.price)} /UND`
+      : `${fmtMoney(option.price)} por ${option.unit_label}`;
+    const stockText = option.sellable === false
+      ? 'Sin precio configurado'
+      : limitStock
+        ? `Disponible: ${fmtQty(available)} ${option.factor > 1 ? 'empaque(s)' : option.unit_label}`
+        : `Stock: ${fmtQty(stock)} UND`;
+    return `<label class="pres-option ${blocked ? 'disabled' : ''} ${index === selected ? 'sel' : ''}" data-pres-option="${index}">
+      <input type="radio" name="pres-option" value="${index}" ${index === selected ? 'checked' : ''} ${blocked ? 'disabled' : ''}>
+      <span class="po-main">
+        <span class="po-label">${esc(option.label || unitLabel)}</span>
+        <span class="po-sub">${option.factor > 1 ? `${fmtQty(option.factor)} UND por empaque` : 'Unidad suelta'}</span>
+      </span>
+      <span class="po-price">${fmtMoney(option.sellable === false ? 0 : option.total_price)}<small>${option.sellable === false ? 'Configura el precio' : unitText}</small></span>
+      <span class="po-stock">${stockText}</span>
+    </label>`;
+  }).join('');
+
+  const { close } = openModal({
+    title: `Agregar · ${result.name}`,
+    className: 'pres-picker-modal',
+    html: `<div class="pres-picker">
+      <div class="pres-picker-head">
+        <div class="pp-product">
+          <strong>${esc(result.name)}</strong>
+          <small>${esc([result.sku, result.measure, result.category_name].filter(Boolean).join(' · ') || 'Sin detalle')}</small>
+        </div>
+        <div class="pp-stock">${fmtQty(stock)} ${esc(unitLabel)} en inventario</div>
+      </div>
+      <div class="pres-options" role="radiogroup" aria-label="Presentación">${optionHtml}</div>
+      <div class="pres-picker-foot">
+        <div class="pres-qty">
+          <span>Cantidad</span>
+          <div class="stepper">
+            <button type="button" data-pp-dec aria-label="Restar">−</button>
+            <input id="ppQty" value="${fmtQty(qty)}" inputmode="decimal" aria-label="Cantidad de empaques">
+            <button type="button" data-pp-inc aria-label="Sumar">+</button>
+          </div>
+        </div>
+        <div class="pres-summary">
+          <span id="ppUnits">${fmtQty(qty * options[selected].factor)} ${esc(unitLabel)}</span>
+          <strong id="ppTotal">${fmtMoney(qty * options[selected].total_price)}</strong>
+        </div>
+      </div>
+      <div class="pres-hint" id="ppHint"></div>
+      <div class="form-actions">
+        <button type="button" class="btn" data-pp-cancel>Cancelar</button>
+        <button type="button" class="btn primary" data-pp-add ${options[selected].sellable === false ? 'disabled' : ''}>Agregar al carrito</button>
+      </div>
+    </div>`,
+    onMount(modal, closeFn) {
+      const qtyEl = $('#ppQty', modal);
+      const unitsEl = $('#ppUnits', modal);
+      const totalEl = $('#ppTotal', modal);
+      const addBtn = $('[data-pp-add]', modal);
+
+      const renderSummary = () => {
+        const option = options[selected] || options[0];
+        const available = availableFor(option);
+        qty = Math.max(0.001, parseNum(qtyEl.value) || 1);
+        const blocked = option.sellable === false || (limitStock && available < 1);
+        const overStock = limitStock && qty > available;
+        addBtn.disabled = blocked || overStock;
+        addBtn.textContent = option.sellable === false
+          ? 'Sin precio configurado'
+          : blocked
+            ? 'Sin stock suficiente'
+            : overStock
+              ? 'Cantidad excede el stock'
+              : 'Agregar al carrito';
+        unitsEl.textContent = `${fmtQty(qty * option.factor)} ${unitLabel}`;
+        totalEl.textContent = fmtMoney(qty * option.total_price);
+        qtyEl.classList.toggle('invalid', overStock);
+        const hint = $('#ppHint', modal);
+        if (hint) {
+          hint.textContent = overStock
+            ? `Solo hay ${fmtQty(available)} ${option.factor > 1 ? 'empaque(s)' : option.unit_label} disponibles.`
+            : '';
+        }
+      };
+
+      const selectOption = (index) => {
+        const option = options[index];
+        if (!option || option.sellable === false) return;
+        if (limitStock && availableFor(option) < 1) return;
+        selected = index;
+        $$('[data-pres-option]', modal).forEach((el, i) => {
+          el.classList.toggle('sel', i === index);
+          const radio = $('input[type="radio"]', el);
+          if (radio) radio.checked = i === index;
+        });
+        renderSummary();
+        qtyEl.focus();
+        qtyEl.select();
+      };
+
+      $$('[data-pres-option]', modal).forEach((el) => {
+        el.addEventListener('click', (e) => {
+          if (e.target instanceof Element && e.target.matches('input[type="radio"]') && e.target.disabled) {
+            e.preventDefault();
+            return;
+          }
+          selectOption(Number(el.dataset.presOption));
+        });
+      });
+
+      $('[data-pp-dec]', modal).addEventListener('click', () => {
+        qty = Math.max(1, parseNum(qtyEl.value) - 1);
+        qtyEl.value = fmtQty(qty);
+        renderSummary();
+      });
+      $('[data-pp-inc]', modal).addEventListener('click', () => {
+        qty = Math.max(1, parseNum(qtyEl.value) + 1);
+        qtyEl.value = fmtQty(qty);
+        renderSummary();
+      });
+      qtyEl.addEventListener('input', renderSummary);
+      qtyEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addBtn.click();
+        }
+      });
+      $('[data-pp-cancel]', modal).addEventListener('click', () => closeFn());
+
+      addBtn.addEventListener('click', () => {
+        const option = options[selected];
+        if (!option) return;
+        const available = availableFor(option);
+        const amount = Math.max(0.001, parseNum(qtyEl.value) || 1);
+        if (option.sellable === false) {
+          toast('Esta presentación no tiene precio configurado.', 'warn');
+          return;
+        }
+        if (limitStock && amount > available) {
+          toast(`Solo hay ${fmtQty(available)} ${option.factor > 1 ? 'empaque(s)' : option.unit_label} disponibles.`, 'warn', 4200);
+          qtyEl.focus();
+          qtyEl.select();
+          return;
+        }
+        addResult({
+          ...result,
+          kind: option.kind,
+          key: `${result.key}:${option.key}`,
+          presentation_id: option.presentation_id,
+          presentation_label: option.presentation_id ? option.label : '',
+          barcode: option.barcode || result.barcode,
+          unit_label: option.unit_label,
+          factor: option.factor,
+          price: option.total_price
+        }, amount);
+        closeFn();
+      });
+
+      setTimeout(() => {
+        qtyEl.focus();
+        qtyEl.select();
+      }, 40);
+    }
+  });
+  return close;
 }
 
 /* ---------------- Búsqueda ---------------- */
@@ -227,20 +476,18 @@ function renderResults(query = '', error = '') {
     return;
   }
   box.innerHTML = results.map((r, i) => {
-    const isPres = r.kind === 'presentation';
+    const presCount = Number(r.presentation_count) || 0;
     const blocked = r.disabled && cartMode !== 'quote';
-    const stockText = isPres
-      ? `${fmtQty(r.factor)} UND`
-      : `${fmtQty(r.stock)} ${r.unit_label || 'UND'}`;
+    const stockText = `${fmtQty(r.stock)} ${r.unit_label || 'UND'}`;
     return `<button type="button" class="result ${i === resultIndex ? 'sel' : ''} ${blocked ? 'disabled' : ''}" data-result="${i}">
       <span class="r-code">${esc(r.sku || r.barcode || '—')}</span>
       <span class="r-name">
-        <strong>${esc(r.name)}${isPres ? ` <span class="tag">${esc(r.presentation_label)}</span>` : ''}</strong>
+        <strong>${esc(r.name)}${presCount ? ` <span class="tag">${presCount} ${presCount === 1 ? 'presentación' : 'presentaciones'}</span>` : ''}</strong>
         <small>${esc([r.category_name, r.measure, r.material, r.brand].filter(Boolean).join(' · ') || 'Sin detalle')}</small>
       </span>
       <span class="r-stock">${stockText}</span>
-      <span class="r-price">${fmtMoney(r.price)}</span>
-      <span class="r-add">+</span>
+      <span class="r-price">${fmtMoney(r.price)}<small>/${esc(r.unit_label || 'UND')}</small></span>
+      <span class="r-add">${presCount ? '▸' : '+'}</span>
     </button>`;
   }).join('');
   box.hidden = false;
@@ -292,7 +539,7 @@ async function submitCurrentSearch() {
     }
   }
   if (chosen) {
-    addResult(chosen);
+    chooseResult(chosen, searchQty);
   } else {
     toast(`No se encontró “${parsed.q}”.`, 'warn');
   }
@@ -880,7 +1127,7 @@ export function initSale() {
     const btn = e.target.closest('[data-result]');
     if (!btn) return;
     const item = results[Number(btn.dataset.result)];
-    addResult(item);
+    chooseResult(item, searchQty);
     search.value = '';
     searchQty = 1;
     updateSearchQtyBadge();

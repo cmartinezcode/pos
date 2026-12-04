@@ -62,6 +62,18 @@ La base nueva queda con el catálogo real publicado en
 presentaciones de 100 y 1.000 unidades. Todas las referencias quedan con
 **stock 0 y precio 0** hasta que se registre la carga inicial.
 
+### Presentaciones y precios
+
+En el formulario del producto, el campo **Precio** de cada presentación se
+escribe **por unidad** (no por caja). Por ejemplo, una `Caja x 100` con precio
+`25` se vende a **$2.500 la caja**, descuenta **100 unidades** del inventario y
+en el carrito muestra la cantidad de cajas vendidas.
+
+Al vender, si el producto tiene al menos una presentación con precio configurado,
+el POS abre un selector para escoger entre la unidad suelta y cada presentación,
+con la cantidad disponible y el total calculado. Si no tiene presentaciones
+configuradas, agrega una unidad directamente.
+
 ### Carga inicial de mercancía
 
 En **Inventario → + Carga inicial** se escriben las cantidades y los costos de
