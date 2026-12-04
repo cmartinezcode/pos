@@ -82,6 +82,18 @@ cero), haz un respaldo y ejecuta:
 
 El mismo reinicio se puede probar en local creando la base con `--force`.
 
+Si solo se quiere dejar **limpio el historial operativo** conservando el
+catálogo (productos, precios, categorías, unidades y configuración), respalda y
+ejecuta:
+
+```bash
+./node_modules/.bin/wrangler d1 execute mostrador --remote --file scripts/clean-operational.sql
+```
+
+Ese script borra ventas, cotizaciones, clientes y movimientos de stock, reinicia
+los folios (`T-000001`, `COT-000001`) y deja todo el stock en cero para volver a
+hacer la carga inicial.
+
 Para acceder desde otro equipo de la red local:
 
 ```bash
